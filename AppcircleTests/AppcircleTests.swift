@@ -45,6 +45,26 @@ class AppcircleTests: XCTestCase {
         XCTAssertTrue(false,"This test should fail")
     }
     
+    func testEnvironmentReadsInfoPlistValues() throws {
+        let environment = AppEnvironment(info: ["APP_ENVIRONMENT": "Production", "API_URL": "https://api.example.com", "API_KEY": "secret1234"])
+        XCTAssertEqual(environment.name, "Production")
+        XCTAssertEqual(environment.apiURL, "https://api.example.com")
+        XCTAssertEqual(environment.maskedAPIKey, "••••••1234")
+    }
+
+    func testEnvironmentFallsBackWhenKeysAreMissing() throws {
+        let environment = AppEnvironment(info: [:])
+        XCTAssertEqual(environment.name, "-")
+        XCTAssertEqual(environment.maskedAPIKey, "•")
+    }
+
+    func testBundleHasEnvironmentFromXcconfig() throws {
+        let environment = AppEnvironment()
+        XCTAssertFalse(environment.name.isEmpty)
+        XCTAssertNotEqual(environment.name, "$(APP_ENVIRONMENT)", "Config.xcconfig is not applied to the build")
+        XCTAssertFalse(environment.apiURL.hasSuffix(":"), "\"//\" in the xcconfig URL was read as a comment")
+    }
+
     func testPerformanceExample() throws {
         // This is an example of a performance test case.
         self.measure {
