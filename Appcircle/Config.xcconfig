@@ -1,9 +1,0 @@
-// Appcircle environment values. Local defaults; on Appcircle a Custom Script step
-// overwrites them from the environment variable group before the build:
-//   bash "$AC_REPOSITORY_DIR/Appcircle/environment.sh" "$AC_REPOSITORY_DIR/Appcircle/Config.xcconfig"
-// Info.plist reads them as $(APP_ENVIRONMENT), $(API_URL) and $(API_KEY).
-// Xcode starts a comment at "//", so a URL is written as https:/$()/host (environment.sh does this).
-
-APP_ENVIRONMENT = Local
-API_URL = https:/$()/api.appcircle.io
-API_KEY = local-api-key

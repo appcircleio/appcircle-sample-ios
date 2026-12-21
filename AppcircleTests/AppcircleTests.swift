@@ -52,17 +52,20 @@ class AppcircleTests: XCTestCase {
         XCTAssertEqual(environment.maskedAPIKey, "••••••1234")
     }
 
-    func testEnvironmentFallsBackWhenKeysAreMissing() throws {
-        let environment = AppEnvironment(info: [:])
-        XCTAssertEqual(environment.name, "-")
-        XCTAssertEqual(environment.maskedAPIKey, "•")
+    func testEnvironmentFallsBackWhenValuesAreMissingOrEmpty() throws {
+        for info in [[:], ["APP_ENVIRONMENT": "", "API_URL": "", "API_KEY": ""]] {
+            let environment = AppEnvironment(info: info)
+            XCTAssertEqual(environment.name, "Local")
+            XCTAssertEqual(environment.apiURL, "https://api.appcircle.io")
+            XCTAssertEqual(environment.maskedAPIKey, "•")
+        }
     }
 
-    func testBundleHasEnvironmentFromXcconfig() throws {
+    func testBundleHasEnvironmentFromBuildSettings() throws {
         let environment = AppEnvironment()
         XCTAssertFalse(environment.name.isEmpty)
-        XCTAssertNotEqual(environment.name, "$(APP_ENVIRONMENT)", "Config.xcconfig is not applied to the build")
-        XCTAssertFalse(environment.apiURL.hasSuffix(":"), "\"//\" in the xcconfig URL was read as a comment")
+        XCTAssertNotEqual(environment.name, "$(APP_ENVIRONMENT)", "Info.plist build setting was not expanded")
+        XCTAssertFalse(environment.apiURL.hasSuffix(":"), "\"//\" in the URL was read as a comment")
     }
 
     func testPerformanceExample() throws {
