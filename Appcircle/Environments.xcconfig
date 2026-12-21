@@ -1,0 +1,10 @@
+// Dev, Prep and Prod settings. Appcircle picks one with the APP_ENVIRONMENT variable
+// (Dev, Prep or Prod) in the build configuration's variable group. Secrets such as
+// API_KEY come only from Appcircle and are never stored here.
+// Xcode starts a comment at "//", so URLs are written as https:/$()/host.
+
+API_URL = $(API_URL_$(APP_ENVIRONMENT))
+
+API_URL_Dev = https:/$()/api-dev.example.com
+API_URL_Prep = https:/$()/api-prep.example.com
+API_URL_Prod = https:/$()/api.example.com

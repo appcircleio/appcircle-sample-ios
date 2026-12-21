@@ -22,7 +22,8 @@ struct FizzBuzzView: View {
 
 /// Values from the build environment (Appcircle environment variable group). xcodebuild exposes
 /// environment variables as build settings, so Info.plist's $(APP_ENVIRONMENT), $(API_URL) and $(API_KEY)
-/// are filled in at build time. An unset variable expands to "", which falls back to the local default here.
+/// are filled in at build time; API_URL is picked from Environments.xcconfig by APP_ENVIRONMENT (Dev, Prep, Prod).
+/// An unset value expands to "", which falls back to the local default here.
 struct AppEnvironment {
     let name: String
     let apiURL: String

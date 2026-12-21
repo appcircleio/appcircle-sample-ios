@@ -66,6 +66,11 @@ class AppcircleTests: XCTestCase {
         XCTAssertFalse(environment.name.isEmpty)
         XCTAssertNotEqual(environment.name, "$(APP_ENVIRONMENT)", "Info.plist build setting was not expanded")
         XCTAssertFalse(environment.apiURL.hasSuffix(":"), "\"//\" in the URL was read as a comment")
+
+        let urls = ["Dev": "https://api-dev.example.com", "Prep": "https://api-prep.example.com", "Prod": "https://api.example.com"]
+        if let expected = urls[environment.name] {
+            XCTAssertEqual(environment.apiURL, expected, "Environments.xcconfig picked the wrong API_URL")
+        }
     }
 
     func testPerformanceExample() throws {
