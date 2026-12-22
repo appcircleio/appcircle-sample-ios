@@ -2,7 +2,21 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ANALYTICS_ENABLED</key>
+	<string>$(ANALYTICS_ENABLED)</string>
+	<key>API_KEY</key>
+	<string>$(API_KEY)</string>
+	<key>API_URL</key>
+	<string>$(API_URL)</string>
+	<key>APP_ENVIRONMENT</key>
+	<string>$(APP_ENVIRONMENT)</string>
+	<key>APP_LOG_LEVEL</key>
+	<string>$(APP_LOG_LEVEL)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>REQUEST_TIMEOUT</key>
+	<string>$(REQUEST_TIMEOUT)</string>
+	<key>WEB_URL</key>
+	<string>$(WEB_URL)</string>
 </dict>
 </plist>

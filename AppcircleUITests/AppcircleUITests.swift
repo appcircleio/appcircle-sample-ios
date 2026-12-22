@@ -78,6 +78,15 @@ class AppcircleUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["result"].label, "0")
     }
 
+    func testEnvironmentSectionShowsValues() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        for id in ["APP_ENVIRONMENT", "API_URL", "WEB_URL", "API_KEY", "APP_LOG_LEVEL", "REQUEST_TIMEOUT", "ANALYTICS_ENABLED"].map({ "env.\($0)" }) {
+            XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 5), "\(id) is missing")
+        }
+    }
+
     func testNonNumericInput() throws {
         let app = XCUIApplication()
         app.launch()
