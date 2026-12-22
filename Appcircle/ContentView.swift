@@ -20,28 +20,18 @@ struct FizzBuzzView: View {
     }
 }
 
-/// Values from the build environment (Appcircle environment variable group). xcodebuild exposes
-/// environment variables as build settings, so Info.plist's $(APP_ENVIRONMENT), $(API_URL) and $(API_KEY)
-/// are filled in at build time; API_URL is picked from Environments.xcconfig by APP_ENVIRONMENT (Dev, Prep, Prod).
-/// An unset value expands to "", which falls back to the local default here.
+/// Build-time environment values, exposed through Info.plist. See Environments.xcconfig for where they come from.
 struct AppEnvironment {
-    let name: String
-    let apiURL: String
-    let apiKey: String
+    static let keys = ["APP_ENVIRONMENT", "API_URL", "WEB_URL", "API_KEY", "APP_LOG_LEVEL", "REQUEST_TIMEOUT", "ANALYTICS_ENABLED"]
 
-    init(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) {
-        func value(_ key: String, default fallback: String) -> String {
-            let value = info[key] as? String ?? ""
-            return value.isEmpty ? fallback : value
-        }
-        name = value("APP_ENVIRONMENT", default: "Local")
-        apiURL = value("API_URL", default: "https://api.appcircle.io")
-        apiKey = value("API_KEY", default: "-")
-    }
+    var info: [String: Any] = Bundle.main.infoDictionary ?? [:]
 
-    /// The key is a secret: show only its last 4 characters.
-    var maskedAPIKey: String {
-        apiKey.count > 4 ? String(repeating: "•", count: apiKey.count - 4) + apiKey.suffix(4) : String(repeating: "•", count: apiKey.count)
+    /// The value to show on screen: "-" when unset, and only the last 4 characters of the API key.
+    func displayValue(for key: String) -> String {
+        guard let value = info[key] as? String, !value.isEmpty else { return "-" }
+        guard key == "API_KEY" else { return value }
+        let visible = value.count > 4 ? 4 : 0
+        return String(repeating: "•", count: value.count - visible) + value.suffix(visible)
     }
 }
 
@@ -62,12 +52,10 @@ struct ContentView: View {
             FizzBuzzView(number: Int(numberString) ?? 0)
 
             Section("Environment") {
-                LabeledContent("Environment", value: environment.name)
-                    .accessibilityIdentifier("env.name")
-                LabeledContent("API URL", value: environment.apiURL)
-                    .accessibilityIdentifier("env.apiURL")
-                LabeledContent("API Key", value: environment.maskedAPIKey)
-                    .accessibilityIdentifier("env.apiKey")
+                ForEach(AppEnvironment.keys, id: \.self) { key in
+                    LabeledContent(key, value: environment.displayValue(for: key))
+                        .accessibilityIdentifier("env.\(key)")
+                }
             }
         }
 

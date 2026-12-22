@@ -45,31 +45,22 @@ class AppcircleTests: XCTestCase {
         XCTAssertTrue(false,"This test should fail")
     }
     
-    func testEnvironmentReadsInfoPlistValues() throws {
-        let environment = AppEnvironment(info: ["APP_ENVIRONMENT": "Production", "API_URL": "https://api.example.com", "API_KEY": "secret1234"])
-        XCTAssertEqual(environment.name, "Production")
-        XCTAssertEqual(environment.apiURL, "https://api.example.com")
-        XCTAssertEqual(environment.maskedAPIKey, "••••••1234")
-    }
-
-    func testEnvironmentFallsBackWhenValuesAreMissingOrEmpty() throws {
-        for info in [[:], ["APP_ENVIRONMENT": "", "API_URL": "", "API_KEY": ""]] {
-            let environment = AppEnvironment(info: info)
-            XCTAssertEqual(environment.name, "Local")
-            XCTAssertEqual(environment.apiURL, "https://api.appcircle.io")
-            XCTAssertEqual(environment.maskedAPIKey, "•")
-        }
+    func testEnvironmentDisplayValues() throws {
+        let environment = AppEnvironment(info: ["API_URL": "https://api.example.com", "API_KEY": "secret1234", "WEB_URL": ""])
+        XCTAssertEqual(environment.displayValue(for: "API_URL"), "https://api.example.com")
+        XCTAssertEqual(environment.displayValue(for: "API_KEY"), "••••••1234")
+        XCTAssertEqual(environment.displayValue(for: "WEB_URL"), "-")
+        XCTAssertEqual(environment.displayValue(for: "APP_ENVIRONMENT"), "-")
+        XCTAssertEqual(AppEnvironment(info: ["API_KEY": "abcd"]).displayValue(for: "API_KEY"), "••••")
     }
 
     func testBundleHasEnvironmentFromBuildSettings() throws {
-        let environment = AppEnvironment()
-        XCTAssertFalse(environment.name.isEmpty)
-        XCTAssertNotEqual(environment.name, "$(APP_ENVIRONMENT)", "Info.plist build setting was not expanded")
-        XCTAssertFalse(environment.apiURL.hasSuffix(":"), "\"//\" in the URL was read as a comment")
-
-        let urls = ["Dev": "https://api-dev.example.com", "Prep": "https://api-prep.example.com", "Prod": "https://api.example.com"]
-        if let expected = urls[environment.name] {
-            XCTAssertEqual(environment.apiURL, expected, "Environments.xcconfig picked the wrong API_URL")
+        // API_KEY has no default, so it is empty unless the build sets it.
+        for key in AppEnvironment.keys where key != "API_KEY" {
+            let value = try XCTUnwrap(Bundle.main.infoDictionary?[key] as? String, "\(key) is not in Info.plist")
+            XCTAssertFalse(value.isEmpty, "\(key) is empty")
+            XCTAssertFalse(value.contains("$("), "\(key) was not expanded")
+            XCTAssertFalse(value.hasSuffix(":"), "\(key): \"//\" was read as a comment")
         }
     }
 

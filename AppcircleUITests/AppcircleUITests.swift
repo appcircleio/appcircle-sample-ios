@@ -82,7 +82,7 @@ class AppcircleUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        for id in ["env.name", "env.apiURL", "env.apiKey"] {
+        for id in ["APP_ENVIRONMENT", "API_URL", "WEB_URL", "API_KEY", "APP_LOG_LEVEL", "REQUEST_TIMEOUT", "ANALYTICS_ENABLED"].map({ "env.\($0)" }) {
             XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 5), "\(id) is missing")
         }
     }

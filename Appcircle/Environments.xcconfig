@@ -1,10 +1,32 @@
-// Dev, Prep and Prod settings. Appcircle picks one with the APP_ENVIRONMENT variable
-// (Dev, Prep or Prod) in the build configuration's variable group. Secrets such as
-// API_KEY come only from Appcircle and are never stored here.
+// Defaults for Dev, Prep and Prod. APP_ENVIRONMENT selects the environment; builds that do not set it use Dev.
+// $(inherited) is the build environment, so a variable set on Appcircle overrides the default here.
+// API_KEY has no default: set it only on Appcircle, as a secret.
 // Xcode starts a comment at "//", so URLs are written as https:/$()/host.
 
-API_URL = $(API_URL_$(APP_ENVIRONMENT))
+APP_ENVIRONMENT = $(inherited:default=Dev)
+API_URL = $(inherited:default=$(API_URL_$(APP_ENVIRONMENT)))
+WEB_URL = $(inherited:default=$(WEB_URL_$(APP_ENVIRONMENT)))
+APP_LOG_LEVEL = $(inherited:default=$(APP_LOG_LEVEL_$(APP_ENVIRONMENT)))
+REQUEST_TIMEOUT = $(inherited:default=$(REQUEST_TIMEOUT_$(APP_ENVIRONMENT)))
+ANALYTICS_ENABLED = $(inherited:default=$(ANALYTICS_ENABLED_$(APP_ENVIRONMENT)))
 
+// Dev
 API_URL_Dev = https:/$()/api-dev.example.com
+WEB_URL_Dev = https:/$()/dev.example.com
+APP_LOG_LEVEL_Dev = debug
+REQUEST_TIMEOUT_Dev = 60
+ANALYTICS_ENABLED_Dev = false
+
+// Prep
 API_URL_Prep = https:/$()/api-prep.example.com
+WEB_URL_Prep = https:/$()/prep.example.com
+APP_LOG_LEVEL_Prep = info
+REQUEST_TIMEOUT_Prep = 30
+ANALYTICS_ENABLED_Prep = false
+
+// Prod
 API_URL_Prod = https:/$()/api.example.com
+WEB_URL_Prod = https:/$()/www.example.com
+APP_LOG_LEVEL_Prod = error
+REQUEST_TIMEOUT_Prod = 15
+ANALYTICS_ENABLED_Prod = true
