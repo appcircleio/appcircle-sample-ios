@@ -69,6 +69,36 @@ class AppcircleUITests: XCTestCase {
         XCTAssertEqual(resultText.label,"4")
     }
     
+    func testInitialState() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["Appcircle"].exists)
+        XCTAssertTrue(app.textFields["Enter a number"].exists)
+        XCTAssertEqual(app.staticTexts["result"].label, "0")
+    }
+
+    func testEnvironmentSectionShowsValues() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        for id in ["APP_ENVIRONMENT", "API_URL", "WEB_URL", "API_KEY", "APP_LOG_LEVEL", "REQUEST_TIMEOUT", "ANALYTICS_ENABLED"].map({ "env.\($0)" }) {
+            XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 5), "\(id) is missing")
+        }
+    }
+
+    func testNonNumericInput() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let numberCell = app.textFields["Enter a number"]
+        let resultText = app.staticTexts["result"]
+
+        numberCell.tap()
+        numberCell.typeText("abc")
+        XCTAssertEqual(resultText.label,"0")
+    }
+
     func testFail() throws {
         let app = XCUIApplication()
         app.launch()
